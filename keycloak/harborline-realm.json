@@ -1,0 +1,95 @@
+{
+  "realm": "harborline",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      { "name": "REGISTRAR" },
+      { "name": "CARE_COORDINATOR" },
+      { "name": "CLINICIAN" },
+      { "name": "AUDITOR" },
+      { "name": "ADMIN" },
+      { "name": "PATIENT" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "harborline-spa",
+      "name": "Harborline SPA",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "redirectUris": ["http://localhost:4200/*", "http://localhost:8080/*"],
+      "webOrigins": ["http://localhost:4200", "http://localhost:8080"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "registrar",
+      "enabled": true,
+      "email": "registrar@harborline.local",
+      "emailVerified": true,
+      "firstName": "Rita",
+      "lastName": "Registrar",
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "change-me-local", "temporary": false }],
+      "realmRoles": ["REGISTRAR"]
+    },
+    {
+      "username": "coordinator",
+      "enabled": true,
+      "email": "coordinator@harborline.local",
+      "emailVerified": true,
+      "firstName": "Maria",
+      "lastName": "Alvarez",
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "change-me-local", "temporary": false }],
+      "realmRoles": ["CARE_COORDINATOR"]
+    },
+    {
+      "username": "clinician",
+      "enabled": true,
+      "email": "clinician@harborline.local",
+      "emailVerified": true,
+      "firstName": "Chris",
+      "lastName": "Clinician",
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "change-me-local", "temporary": false }],
+      "realmRoles": ["CLINICIAN"]
+    },
+    {
+      "username": "auditor",
+      "enabled": true,
+      "email": "auditor@harborline.local",
+      "emailVerified": true,
+      "firstName": "Avery",
+      "lastName": "Auditor",
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "change-me-local", "temporary": false }],
+      "realmRoles": ["AUDITOR"]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@harborline.local",
+      "emailVerified": true,
+      "firstName": "Alex",
+      "lastName": "Admin",
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "change-me-local", "temporary": false }],
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}

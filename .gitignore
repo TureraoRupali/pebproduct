@@ -1,0 +1,12 @@
+target/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.log
+.DS_Store
+healthcare-fhir-backend/data/
+healthcare-fhir-frontend/node_modules/
+.env

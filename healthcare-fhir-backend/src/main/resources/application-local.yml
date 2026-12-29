@@ -1,0 +1,6 @@
+# Placeholders only. Supply real values through the environment.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/harborline?options=-c TimeZone=UTC}
+    username: ${DB_USER:harborline}
+    password: ${DB_PASSWORD:change-me-local}

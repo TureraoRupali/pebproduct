@@ -1,0 +1,29 @@
+spring:
+  main:
+    allow-circular-references: true
+    allow-bean-definition-overriding: true
+  datasource:
+    hikari:
+      connection-init-sql: SET search_path TO fhir, app, public
+  flyway:
+    enabled: true
+    schemas: app
+    default-schema: app
+    create-schemas: true
+  jpa:
+    properties:
+      hibernate:
+        dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+        hbm2ddl:
+          auto: update
+        default_schema: fhir
+        search:
+          enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/harborline
+
+harborline:
+  token-encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=

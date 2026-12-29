@@ -1,0 +1,331 @@
+{
+  "info": {
+    "name": "Harborline Care Link",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Local Phase 2 collection. Import and select the Harborline local environment, then Get token. BASE_URL defaults to http://localhost:9090."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{ACCESS_TOKEN}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth and discovery",
+      "item": [
+        {
+          "name": "Get token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "password" },
+                { "key": "client_id", "value": "{{KEYCLOAK_CLIENT_ID}}" },
+                { "key": "username", "value": "{{USERNAME}}" },
+                { "key": "password", "value": "change-me-local" }
+              ]
+            },
+            "url": "{{KEYCLOAK_URL}}/realms/{{KEYCLOAK_REALM}}/protocol/openid-connect/token"
+          }
+        },
+        {
+          "name": "Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{BASE_URL}}/actuator/health"
+          }
+        },
+        {
+          "name": "FHIR metadata",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{BASE_URL}}/fhir/metadata"
+          }
+        },
+        {
+          "name": "SMART configuration",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{BASE_URL}}/.well-known/smart-configuration"
+          }
+        },
+        {
+          "name": "OpenAPI",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{BASE_URL}}/v3/api-docs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patient",
+      "item": [
+        {
+          "name": "Create patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mrn\": \"HL-100245\",\n  \"familyName\": \"Okonkwo\",\n  \"givenName\": \"James\",\n  \"birthDate\": \"1958-04-02\",\n  \"gender\": \"male\",\n  \"phone\": \"617-555-0148\",\n  \"email\": \"james.okonkwo@example.com\",\n  \"address\": {\n    \"line\": [\"18 Harbor Street\"],\n    \"city\": \"Boston\",\n    \"state\": \"MA\",\n    \"postalCode\": \"02115\",\n    \"country\": \"US\"\n  }\n}"
+            },
+            "url": "{{BASE_URL}}/api/patients"
+          }
+        },
+        {
+          "name": "Search patients",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/patients?family=Okonkwo&birthdate=1958-04-02&page=0&size=20"
+          }
+        },
+        {
+          "name": "Get patient",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/patients/{{PATIENT_ID}}"
+          }
+        },
+        {
+          "name": "FHIR Patient search",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/fhir/Patient?family=Okonkwo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Directory",
+      "item": [
+        {
+          "name": "Create organization",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Harborline Primary Care\",\n  \"npi\": \"1234567893\",\n  \"phone\": \"617-555-0100\",\n  \"active\": true,\n  \"address\": {\n    \"line\": [\"100 Harbor Ave\"],\n    \"city\": \"Boston\",\n    \"state\": \"MA\",\n    \"postalCode\": \"02110\",\n    \"country\": \"US\"\n  }\n}"
+            },
+            "url": "{{BASE_URL}}/api/organizations"
+          }
+        },
+        {
+          "name": "Create practitioner",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"familyName\": \"Shah\",\n  \"givenName\": \"Priya\",\n  \"npi\": \"1245319599\",\n  \"phone\": \"617-555-0199\",\n  \"prefix\": \"Dr\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/practitioners"
+          }
+        },
+        {
+          "name": "Create practitioner role",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"practitionerId\": \"{{PRACTITIONER_ID}}\",\n  \"organizationId\": \"{{ORGANIZATION_ID}}\",\n  \"active\": true,\n  \"code\": {\n    \"system\": \"http://nucc.org/provider-taxonomy\",\n    \"code\": \"207Q00000X\",\n    \"display\": \"Family Medicine\"\n  }\n}"
+            },
+            "url": "{{BASE_URL}}/api/practitioner-roles"
+          }
+        },
+        {
+          "name": "Search practitioner roles",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/practitioner-roles?practitioner={{PRACTITIONER_ID}}&organization={{ORGANIZATION_ID}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clinical",
+      "item": [
+        {
+          "name": "Create encounter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"status\": \"finished\",\n  \"classCode\": \"AMB\",\n  \"type\": {\n    \"system\": \"http://snomed.info/sct\",\n    \"code\": \"185389009\",\n    \"display\": \"Follow-up visit\"\n  },\n  \"periodStart\": \"2026-12-24T14:00:00-05:00\",\n  \"periodEnd\": \"2026-12-24T14:40:00-05:00\",\n  \"practitionerId\": \"{{PRACTITIONER_ID}}\",\n  \"organizationId\": \"{{ORGANIZATION_ID}}\",\n  \"reason\": \"Post-discharge care coordination\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/encounters"
+          }
+        },
+        {
+          "name": "Create appointment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"booked\",\n  \"start\": \"2026-12-26T15:00:00Z\",\n  \"end\": \"2026-12-26T15:30:00Z\",\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"practitionerId\": \"{{PRACTITIONER_ID}}\",\n  \"description\": \"Care coordination follow-up\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/appointments"
+          }
+        },
+        {
+          "name": "Check in appointment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{BASE_URL}}/api/appointments/{{APPOINTMENT_ID}}/check-in"
+          }
+        },
+        {
+          "name": "Create coverage",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"status\": \"active\",\n  \"payerName\": \"Harborline Local Payer\",\n  \"memberId\": \"HL-MEM-1001\",\n  \"planName\": \"Harborline Local PPO\",\n  \"periodStart\": \"2026-01-01\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/coverages"
+          }
+        },
+        {
+          "name": "Check eligibility",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/eligibility-checks"
+          }
+        },
+        {
+          "name": "Submit prior authorization",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"encounterId\": \"{{ENCOUNTER_ID}}\",\n  \"serviceCode\": \"70551\",\n  \"serviceDisplay\": \"MRI brain\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/prior-authorizations"
+          }
+        },
+        {
+          "name": "Create blood pressure observation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"encounterId\": \"{{ENCOUNTER_ID}}\",\n  \"status\": \"final\",\n  \"category\": \"vital-signs\",\n  \"code\": {\n    \"system\": \"http://loinc.org\",\n    \"code\": \"85354-9\",\n    \"display\": \"Blood pressure panel\"\n  },\n  \"effectiveDateTime\": \"2026-12-24T14:10:00-05:00\",\n  \"components\": [\n    {\n      \"code\": { \"system\": \"http://loinc.org\", \"code\": \"8480-6\", \"display\": \"Systolic blood pressure\" },\n      \"value\": 138,\n      \"unit\": \"mmHg\"\n    },\n    {\n      \"code\": { \"system\": \"http://loinc.org\", \"code\": \"8462-4\", \"display\": \"Diastolic blood pressure\" },\n      \"value\": 82,\n      \"unit\": \"mmHg\"\n    }\n  ]\n}"
+            },
+            "url": "{{BASE_URL}}/api/observations"
+          }
+        },
+        {
+          "name": "Create condition",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"encounterId\": \"{{ENCOUNTER_ID}}\",\n  \"clinicalStatus\": \"active\",\n  \"code\": {\n    \"system\": \"http://snomed.info/sct\",\n    \"code\": \"38341003\",\n    \"display\": \"Hypertensive disorder\"\n  },\n  \"onsetDateTime\": \"2020-03-01\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/conditions"
+          }
+        },
+        {
+          "name": "Create allergy",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"clinicalStatus\": \"active\",\n  \"code\": {\n    \"system\": \"http://snomed.info/sct\",\n    \"code\": \"91936005\",\n    \"display\": \"Allergy to penicillin\"\n  },\n  \"reaction\": \"Hives\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/allergy-intolerances"
+          }
+        },
+        {
+          "name": "Create medication request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"status\": \"active\",\n  \"intent\": \"order\",\n  \"medication\": {\n    \"system\": \"http://www.nlm.nih.gov/research/umls/rxnorm\",\n    \"code\": \"197361\",\n    \"display\": \"Amlodipine 5 MG Oral Tablet\"\n  },\n  \"requesterId\": \"{{PRACTITIONER_ID}}\",\n  \"authoredOn\": \"2026-12-24T14:20:00-05:00\",\n  \"dosageText\": \"Take 1 tablet daily\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/medication-requests"
+          }
+        },
+        {
+          "name": "Create diagnostic report",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"encounterId\": \"{{ENCOUNTER_ID}}\",\n  \"status\": \"final\",\n  \"category\": \"LAB\",\n  \"code\": {\n    \"system\": \"http://loinc.org\",\n    \"code\": \"24323-8\",\n    \"display\": \"Comprehensive metabolic 2000 panel\"\n  },\n  \"effectiveDateTime\": \"2026-12-24T14:15:00-05:00\",\n  \"resultObservationIds\": []\n}"
+            },
+            "url": "{{BASE_URL}}/api/diagnostic-reports"
+          }
+        },
+        {
+          "name": "Create procedure",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{PATIENT_ID}}\",\n  \"encounterId\": \"{{ENCOUNTER_ID}}\",\n  \"status\": \"completed\",\n  \"code\": {\n    \"system\": \"http://snomed.info/sct\",\n    \"code\": \"710824005\",\n    \"display\": \"Assessment of health and social care needs\"\n  },\n  \"performedDateTime\": \"2026-12-24T14:25:00-05:00\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/procedures"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SMART and audit",
+      "item": [
+        {
+          "name": "List SMART connections",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/smart/connections"
+          }
+        },
+        {
+          "name": "Register SMART connection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendor\": \"epic\",\n  \"displayName\": \"Regional Hospital\",\n  \"issuer\": \"{{EPIC_ISSUER}}\",\n  \"fhirBaseUrl\": \"{{EPIC_FHIR_BASE}}\",\n  \"clientId\": \"{{EPIC_CLIENT_ID}}\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/smart/connections"
+          }
+        },
+        {
+          "name": "Audit events",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/audit-events?page=0&size=20"
+          }
+        }
+      ]
+    }
+  ]
+}

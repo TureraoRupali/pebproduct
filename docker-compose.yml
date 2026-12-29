@@ -1,0 +1,45 @@
+# Local, non-production stack for Harborline Care Link.
+# Passwords below are local-only development values (`change-me-local`).
+# Do not reuse them outside this Compose file.
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: harborline-postgres
+    environment:
+      POSTGRES_DB: harborline
+      POSTGRES_USER: harborline
+      POSTGRES_PASSWORD: change-me-local
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      # Host 5432 is often already taken by a local PostgreSQL install.
+      - "5433:5432"
+    volumes:
+      - harborline-pg:/var/lib/postgresql/data
+      - ./healthcare-fhir-backend/src/main/resources/db/init-schemas.sql:/docker-entrypoint-initdb.d/01-schemas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U harborline -d harborline"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2
+    container_name: harborline-keycloak
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: change-me-local
+      KC_HOSTNAME: localhost
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/harborline-realm.json:/opt/keycloak/data/import/harborline-realm.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  harborline-pg:

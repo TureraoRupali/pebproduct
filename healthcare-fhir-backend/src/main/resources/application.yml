@@ -1,0 +1,95 @@
+server:
+  port: ${SERVER_PORT:9090}
+  tomcat:
+    relaxed-query-chars: "|"
+
+spring:
+  application:
+    name: healthcare-fhir-backend
+  main:
+    allow-circular-references: true
+    allow-bean-definition-overriding: true
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/harborline?options=-c TimeZone=UTC}
+    username: ${DB_USER:harborline}
+    password: ${DB_PASSWORD:change-me-local}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-init-sql: SET search_path TO fhir, app, public
+  flyway:
+    enabled: true
+    schemas: app
+    default-schema: app
+    create-schemas: true
+    locations: classpath:db/migration
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+        hbm2ddl:
+          auto: update
+        default_schema: fhir
+        jdbc:
+          batch_size: 20
+        search:
+          enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/harborline}
+          jwk-set-uri: ${KEYCLOAK_JWK:http://localhost:8180/realms/harborline/protocol/openid-connect/certs}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  paths-to-match: /api/**
+
+harborline:
+  mrn-system: https://fhir.harborline.example/identifier/mrn
+  npi-system: http://hl7.org/fhir/sid/us-npi
+  tax-id-system: "urn:oid:2.16.840.1.113883.4.4"
+  us-core-package: classpath:packages/hl7.fhir.us.core-6.1.0.tgz
+  token-encryption-key: ${TOKEN_ENCRYPTION_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+  token-encryption-key-id: local-1
+  smart:
+    redirect-uri: ${SMART_REDIRECT_URI:http://localhost:4200/connections/callback}
+    client-secret: ${SMART_CLIENT_SECRET:}
+    epic:
+      issuer: ${EPIC_ISSUER:}
+      fhir-base: ${EPIC_FHIR_BASE:}
+      client-id: ${EPIC_CLIENT_ID:}
+    oracle-health:
+      issuer: ${ORACLE_HEALTH_ISSUER:}
+      fhir-base: ${ORACLE_HEALTH_FHIR_BASE:}
+      client-id: ${ORACLE_HEALTH_CLIENT_ID:}
+  keycloak:
+    issuer: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/harborline}
+    authorization-endpoint: ${KEYCLOAK_AUTH:http://localhost:8180/realms/harborline/protocol/openid-connect/auth}
+    token-endpoint: ${KEYCLOAK_TOKEN:http://localhost:8180/realms/harborline/protocol/openid-connect/token}
+    jwks-uri: ${KEYCLOAK_JWK:http://localhost:8180/realms/harborline/protocol/openid-connect/certs}
+
+logging:
+  pattern:
+    level: "%5p [corr=%X{correlationId:-}]"
+  level:
+    com.harborline.carelink: INFO
+    ca.uhn.fhir: WARN
+    org.hibernate: WARN
