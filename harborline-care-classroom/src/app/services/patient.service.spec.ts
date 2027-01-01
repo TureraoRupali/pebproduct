@@ -19,7 +19,7 @@ describe('PatientService', () => {
 
   it('searches patients by family name', () => {
     service.search({ family: 'Okonkwo', page: 0, size: 20 }).subscribe();
-    const req = http.expectOne((request) => request.url === '/api/patients');
+    const req = http.expectOne((request) => request.url === 'http://localhost:9090/api/patients');
     expect(req.request.params.get('family')).toBe('Okonkwo');
     expect(req.request.params.get('page')).toBe('0');
     expect(req.request.params.get('sort')).toBe('family,asc');

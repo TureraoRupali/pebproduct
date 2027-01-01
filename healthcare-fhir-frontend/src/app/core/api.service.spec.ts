@@ -19,7 +19,7 @@ describe('ApiService', () => {
 
   it('searches patients with paging parameters', () => {
     api.searchPatients({ family: 'Okonkwo', page: 0, size: 20 }).subscribe();
-    const req = httpMock.expectOne((request) => request.url === '/api/patients');
+    const req = httpMock.expectOne((request) => request.url === 'http://localhost:9090/api/patients');
     expect(req.request.params.get('family')).toBe('Okonkwo');
     expect(req.request.params.get('size')).toBe('20');
     req.flush({ data: [], meta: { page: 0, size: 20, totalElements: 0, totalPages: 0, sort: [] } });

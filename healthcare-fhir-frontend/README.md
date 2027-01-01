@@ -1,6 +1,6 @@
 # Harborline Care Link frontend
 
-Angular 19 dashboard for Harborline Care Link. Staff sign in with Keycloak using authorization code and PKCE. The app calls the backend `/api` through the dev-server proxy.
+Angular 19 dashboard for Harborline Care Link. Staff sign in with Keycloak using authorization code and PKCE. Local debugging calls the backend API directly. `src/environments/environment.ts` sets `apiBase` to `http://localhost:9090`.
 
 ## Dashboard architecture
 

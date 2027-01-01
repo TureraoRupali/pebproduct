@@ -18,14 +18,9 @@ From the workspace root:
 docker compose up -d
 ```
 
+
+
 PostgreSQL is published on host port **5433** because 5432 is commonly already in use. Keycloak is on **8180**.
-
-## Run
-
-```powershell
-cd healthcare-fhir-backend
-mvn spring-boot:run
-```
 
 The default port is **9090**. Override it with `SERVER_PORT` when another process already uses that port. In cmd, set the variable before Maven:
 
@@ -34,6 +29,15 @@ set SPRING_PROFILES_ACTIVE=local
 set SERVER_PORT=9090
 mvn spring-boot:run
 ```
+
+## Run
+
+```powershell
+cd healthcare-fhir-backend
+mvn spring-boot:run
+```
+
+
 
 ## Local users
 
@@ -77,4 +81,6 @@ Integration tests use Testcontainers PostgreSQL and need Docker.
 
 ## Environment
 
-`DB_URL`, `DB_USER`, `DB_PASSWORD`, `KEYCLOAK_ISSUER`, `TOKEN_ENCRYPTION_KEY`, `EPIC_CLIENT_ID`, `ORACLE_HEALTH_CLIENT_ID`. Secrets stay in the environment.
+`DB_URL`, `DB_USER`, `DB_PASSWORD`, `KEYCLOAK_ISSUER`, `TOKEN_ENCRYPTION_KEY`, `EPIC_CLIENT_ID`, `ORACLE_HEALTH_CLIENT_ID`, `CORS_ALLOWED_ORIGINS`. Secrets stay in the environment.
+
+Local browser apps call this API directly. `CORS_ALLOWED_ORIGINS` is a comma-separated list of frontend origins. The default allows `http://localhost:4200`, `http://localhost:4201`, and the matching `127.0.0.1` origins.

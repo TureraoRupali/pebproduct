@@ -12,7 +12,7 @@
 - Classroom app on http://localhost:4201
 - Sign in as `coordinator` / `change-me-local`
 
-The classroom proxy forwards `/api` to the backend. Students do not call port 9090 from the browser.
+The classroom app calls `http://localhost:9090/api` from `src/environments/environment.ts`. The Network tab shows the backend URL.
 
 ## Teaching order in this session
 

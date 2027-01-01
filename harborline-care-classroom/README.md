@@ -38,4 +38,4 @@ cd harborline-care-classroom
 npm start
 ```
 
-Open http://localhost:4201/patients and sign in as `coordinator` / `change-me-local`.
+Open http://localhost:4201/patients and sign in as `coordinator` / `change-me-local`. The classroom app calls `http://localhost:9090/api` from `src/environments/environment.ts`.

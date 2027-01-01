@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  apiBase: '',
+  apiBase: 'http://localhost:9090',
   keycloakUrl: 'http://localhost:8180',
   realm: 'harborline',
   clientId: 'harborline-spa',

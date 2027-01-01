@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { AuthService } from './auth.service';
 import { FhirChangeEvent } from '../domain/dashboard.models';
+import { environment } from '../../environments/environment';
 
 export type { FhirChangeEvent };
 
@@ -31,7 +32,7 @@ export class RealtimeService {
 
   private async readStream(token: string, signal: AbortSignal): Promise<void> {
     try {
-      const response = await fetch('/api/events', {
+      const response = await fetch(`${environment.apiBase}/api/events`, {
         headers: { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' },
         signal
       });

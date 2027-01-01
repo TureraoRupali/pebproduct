@@ -13,7 +13,7 @@
 - Students type; you do not paste the next architecture layer early
 - Keep the language simple: patient, name, MRN, table, card
 - Keep sample data until Session 8 stretch
-- For Session 9, start backend, Keycloak, and the classroom proxy
+- For Session 9, start backend and Keycloak. The classroom app calls `http://localhost:9090`.
 
 ## After Session 5
 

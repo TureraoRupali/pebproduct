@@ -63,6 +63,8 @@ springdoc:
   paths-to-match: /api/**
 
 harborline:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:4201,http://127.0.0.1:4200,http://127.0.0.1:4201}
   mrn-system: https://fhir.harborline.example/identifier/mrn
   npi-system: http://hl7.org/fhir/sid/us-npi
   tax-id-system: "urn:oid:2.16.840.1.113883.4.4"
