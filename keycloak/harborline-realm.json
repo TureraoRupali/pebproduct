@@ -27,8 +27,8 @@
       "directAccessGrantsEnabled": true,
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
-      "redirectUris": ["http://localhost:4200/*", "http://localhost:8080/*"],
-      "webOrigins": ["http://localhost:4200", "http://localhost:8080"],
+      "redirectUris": ["http://localhost:4200/*", "http://localhost:4201/*", "http://localhost:8080/*"],
+      "webOrigins": ["http://localhost:4200", "http://localhost:4201", "http://localhost:8080"],
       "attributes": {
         "pkce.code.challenge.method": "S256"
       },

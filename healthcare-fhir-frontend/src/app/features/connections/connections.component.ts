@@ -75,6 +75,9 @@ export class ConnectionsComponent implements OnInit {
   }
 
   private reload(): void {
-    this.api.listConnections().subscribe((response) => this.rows.set(response.data ?? []));
+    this.api.listConnections().subscribe({
+      next: (response) => this.rows.set(response.data ?? []),
+      error: () => this.message.set('Connections could not be loaded.')
+    });
   }
 }

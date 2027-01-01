@@ -1,6 +1,5 @@
 package com.harborline.carelink.realtime;
 
-import org.springframework.context.event.EventListener;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -28,8 +27,7 @@ public class RealtimeHub {
         return emitter;
     }
 
-    @EventListener
-    public void onChange(FhirChangeEvent event) {
+    public void broadcast(FhirChangeEvent event) {
         for (SseEmitter emitter : emitters) {
             try {
                 emitter.send(SseEmitter.event().name("fhir-change").data(event));

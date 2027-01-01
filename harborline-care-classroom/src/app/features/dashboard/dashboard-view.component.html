@@ -1,0 +1,81 @@
+<!-- Session 2: dumb view. Draw the input. Send clicks back as events. -->
+<header class="heading">
+  <div>
+    <p class="eyebrow">CLINIC / PATIENTS</p>
+    <h1>Patient dashboard</h1>
+    <p class="subtitle">This view only draws the data it receives.</p>
+    @if (state().status) {
+      <p class="status">{{ state().status }}</p>
+    }
+  </div>
+  <button class="refresh" type="button" (click)="refreshRequested.emit()">Refresh</button>
+</header>
+
+<section class="metrics" aria-label="Patient totals">
+  @for (metric of state().metrics; track metric.label) {
+    @if (metric.route) {
+      <a class="metric panel" [routerLink]="metric.route">
+        <span>{{ metric.label }}</span>
+        <strong>{{ metric.value }}</strong>
+        <small>{{ metric.hint }}</small>
+      </a>
+    } @else {
+      <article class="metric panel">
+        <span>{{ metric.label }}</span>
+        <strong>{{ metric.value }}</strong>
+        <small>{{ metric.hint }}</small>
+      </article>
+    }
+  }
+</section>
+
+<div class="main-grid">
+  <section class="panel queue">
+    <div class="panel-heading">
+      <div>
+        <h2>Recent patients</h2>
+        <small>{{ state().patients.length }} shown · sample layout</small>
+      </div>
+      <a routerLink="/patients">View list →</a>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>MRN</th>
+            <th>Name</th>
+            <th>Birth date</th>
+            <th>Gender</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (patient of state().patients; track patient.mrn) {
+            <tr>
+              <td>{{ patient.mrn }}</td>
+              <td>{{ patient.name }}</td>
+              <td>{{ patient.birthDate }}</td>
+              <td>{{ patient.gender }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel activity">
+    <div class="panel-heading">
+      <h2>How to read this screen</h2>
+    </div>
+    <ul>
+      @for (note of state().notes; track note.title) {
+        <li>
+          <span class="event-dot"></span>
+          <div>
+            <strong>{{ note.title }}</strong>
+            <small>{{ note.detail }}</small>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

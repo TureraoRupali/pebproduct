@@ -9,6 +9,7 @@ import { PatientDto } from '../../core/models';
   selector: 'app-patient-chart',
   imports: [MatCardModule],
   template: `
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     @if (patient(); as p) {
       <h1>{{ p.familyName }}, {{ p.givenName }}</h1>
       <p>MRN {{ p.mrn }} · {{ p.birthDate }} · {{ p.gender }}</p>
@@ -24,29 +25,36 @@ import { PatientDto } from '../../core/models';
       </div>
     }
   `,
-  styles: [`.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }`]
+  styles: [`.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; } .error { color: #b3261e; }`]
 })
 export class PatientChartComponent implements OnInit {
   readonly patient = signal<PatientDto | null>(null);
   readonly panels = signal<{ title: string; count: number; rows: string[] }[]>([]);
+  readonly error = signal('');
 
   constructor(private readonly route: ActivatedRoute, private readonly api: ApiService) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
-    this.api.getPatient(id).subscribe((response) => this.patient.set(response.data));
+    this.api.getPatient(id).subscribe({
+      next: (response) => this.patient.set(response.data),
+      error: () => this.error.set('Patient chart could not be loaded.')
+    });
     forkJoin({
       encounters: this.api.search<Record<string, string>>('/api/encounters', { patient: id, page: 0, size: 5 }),
       observations: this.api.search<Record<string, string>>('/api/observations', { patient: id, page: 0, size: 5 }),
       conditions: this.api.search<Record<string, string>>('/api/conditions', { patient: id, page: 0, size: 5 }),
       medications: this.api.search<Record<string, string>>('/api/medication-requests', { patient: id, page: 0, size: 5 })
-    }).subscribe((result) => {
-      this.panels.set([
-        this.panel('Encounters', result.encounters, (row) => `${row['status']} ${row['classCode'] ?? ''}`),
-        this.panel('Observations', result.observations, (row) => `${row['status']} ${row['category'] ?? ''}`),
-        this.panel('Conditions', result.conditions, (row) => `${row['clinicalStatus']}`),
-        this.panel('Medications', result.medications, (row) => `${row['status']} ${row['intent'] ?? ''}`)
-      ]);
+    }).subscribe({
+      next: (result) => {
+        this.panels.set([
+          this.panel('Encounters', result.encounters, (row) => `${row['status']} ${row['classCode'] ?? ''}`),
+          this.panel('Observations', result.observations, (row) => `${row['status']} ${row['category'] ?? ''}`),
+          this.panel('Conditions', result.conditions, (row) => `${row['clinicalStatus']}`),
+          this.panel('Medications', result.medications, (row) => `${row['status']} ${row['intent'] ?? ''}`)
+        ]);
+      },
+      error: () => this.error.set('Clinical history could not be loaded.')
     });
   }
 

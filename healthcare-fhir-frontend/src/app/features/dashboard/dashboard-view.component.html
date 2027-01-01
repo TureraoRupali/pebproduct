@@ -1,0 +1,29 @@
+<header class="heading">
+  <div><p class="eyebrow">CARE COORDINATION / OVERVIEW</p><h1>Care operations <span class="live" [class.offline]="!state().connected">{{ state().connected ? '● Live' : '○ Reconnecting' }}</span></h1><p class="subtitle">FHIR R4 event stream · {{ today | date:'mediumDate' }}</p></div>
+  <button class="refresh" type="button" (click)="refreshRequested.emit()">Refresh data</button>
+</header>
+@if (state().error) { <div class="error" role="alert">{{ state().error }}</div> }
+@if (state().loading && !state().updatedAt) { <p class="loading" role="status">Loading care operations…</p> }
+<section class="metrics" aria-label="Care metrics">
+  @for (metric of state().metrics; track metric.label) {
+    <a class="metric panel" [routerLink]="metric.route"><span>{{ metric.label }}</span><strong>{{ metric.value ?? '—' }}</strong><small>View details →</small></a>
+  }
+</section>
+<div class="main-grid">
+  <section class="panel queue">
+    <div class="panel-heading"><div><h2>Today's appointment queue</h2><small>{{ todaysAppointments().length }} shown · {{ today | date:'mediumDate' }}</small></div><a routerLink="/appointments">View calendar →</a></div>
+    <div class="table-scroll"><table><thead><tr><th>Time</th><th>Patient ID</th><th>Visit</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      @for (row of todaysAppointments(); track row.id) { <tr><td>{{ row.start | date:'shortTime' }}</td><td>{{ row.patientId }}</td><td>{{ row.description || 'Appointment' }}</td><td><span class="pill">{{ row.status }}</span></td><td><button type="button" [disabled]="row.status === 'arrived' || row.status === 'fulfilled'" (click)="checkInRequested.emit(row.id)">Check in</button></td></tr> }
+      @empty { <tr><td colspan="5" class="empty">No appointments scheduled for today.</td></tr> }
+    </tbody></table></div>
+  </section>
+  <section class="panel activity">
+    <div class="panel-heading"><h2>Live activity</h2><a routerLink="/admin/audit">Audit log →</a></div>
+    <ul>@for (event of state().events; track event.occurredAt + event.resourceType + event.id) { <li><span class="event-dot"></span><div><strong>{{ event.resourceType }} {{ event.action }}</strong><small>{{ event.id || 'Resource' }}</small></div><time>{{ event.occurredAt | date:'shortTime' }}</time></li> } @empty { <li class="empty">Waiting for FHIR changes.</li> }</ul>
+  </section>
+</div>
+<div class="lower-grid">
+  <section class="panel"><div class="panel-heading"><h2>Eligibility outcomes</h2><a routerLink="/eligibility">View checks →</a></div><div class="body"><div class="outcome"><strong>{{ state().eligibility.length }}</strong><span>Recent checks</span></div><p>Eligible <b>{{ eligibleCount() }}</b></p><p>Not eligible <b>{{ state().eligibility.length - eligibleCount() }}</b></p></div></section>
+  <section class="panel"><div class="panel-heading"><h2>Prior authorization queue</h2><a routerLink="/prior-auth">View requests →</a></div><div class="body rows">@for (row of state().priorAuth.slice(0, 5); track row.claimId) { <div><strong>{{ row.claimId }}</strong><span>{{ row.serviceDisplay }}</span><small>{{ row.outcome }}</small></div> } @empty { <p class="empty">No prior authorization requests.</p> }</div></section>
+  <section class="panel"><div class="panel-heading"><h2>Connection health</h2><a routerLink="/connections">Manage →</a></div><div class="body rows">@for (row of state().connections; track row.id) { <div><strong>{{ row.displayName }}</strong><span>{{ row.vendor }}</span><small>{{ row.status }}</small></div> } @empty { <p class="empty">No SMART connections configured.</p> }</div></section>
+</div>

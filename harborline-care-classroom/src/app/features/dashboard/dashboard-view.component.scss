@@ -1,0 +1,103 @@
+:host { display: block; color: #10213b; }
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1.4rem;
+}
+
+.eyebrow {
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.45rem;
+}
+
+h1 { font-size: 2rem; margin: 0; letter-spacing: -0.04em; }
+h2 { font-size: 1.05rem; margin: 0; }
+.subtitle { color: #64748b; font-size: 0.85rem; margin: 0.35rem 0 0; }
+.status { color: #075d79; font-size: 0.85rem; margin: 0.45rem 0 0; }
+
+.refresh {
+  border: 1px solid #0d7898;
+  color: #075d79;
+  background: white;
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #d8e2eb;
+  border-radius: 10px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.metric {
+  padding: 1.2rem;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.metric span { font-weight: 600; }
+.metric strong { font-size: 2rem; line-height: 1.2; }
+.metric small { color: #126b96; }
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 1rem;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-bottom: 1px solid #e5edf2;
+}
+
+.panel-heading a { color: #075fb2; font-size: 0.83rem; text-decoration: none; }
+.panel-heading small { color: #64748b; font-size: 0.85rem; }
+
+.table-scroll { overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+th { background: #eff5f8; text-align: left; }
+th, td { padding: 0.7rem 0.8rem; border-bottom: 1px solid #e5edf2; white-space: nowrap; }
+
+.activity ul { list-style: none; margin: 0; padding: 0 1rem; }
+.activity li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  border-bottom: 1px solid #e5edf2;
+  padding: 0.7rem 0;
+  font-size: 0.85rem;
+}
+.activity li div { display: flex; flex-direction: column; flex: 1; }
+.activity li small { color: #64748b; }
+.event-dot { width: 5px; align-self: stretch; background: #0ca66b; border-radius: 3px; }
+
+@media (max-width: 1100px) {
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .main-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .heading { align-items: flex-start; flex-direction: column; }
+  h1 { font-size: 1.5rem; }
+}

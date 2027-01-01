@@ -5,6 +5,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../core/api.service';
+import { PagerComponent } from '../../shared/pager.component';
 
 interface CoverageRow {
   id: string;
@@ -24,7 +25,7 @@ interface EligibilityRow {
 
 @Component({
   selector: 'app-eligibility',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatTableModule],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatTableModule, PagerComponent],
   template: `
     <h1>Eligibility and benefits</h1>
     <p>Local payer simulation for US coverage checks. This is not a live clearinghouse connection.</p>
@@ -50,6 +51,7 @@ interface EligibilityRow {
       <tr mat-header-row *matHeaderRowDef="coverageColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: coverageColumns"></tr>
     </table>
+    <app-pager [page]="coveragePage()" [totalPages]="coveragePages()" [total]="coverageTotal()" (pageChange)="goCoverage($event)" />
     <h2>Recent checks</h2>
     <table mat-table [dataSource]="checks()">
       <ng-container matColumnDef="patientId"><th mat-header-cell *matHeaderCellDef>Patient</th><td mat-cell *matCellDef="let row">{{ row.patientId }}</td></ng-container>
@@ -58,6 +60,7 @@ interface EligibilityRow {
       <tr mat-header-row *matHeaderRowDef="checkColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: checkColumns"></tr>
     </table>
+    <app-pager [page]="checkPage()" [totalPages]="checkPages()" [total]="checkTotal()" (pageChange)="goChecks($event)" />
   `,
   styles: [`.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; } table { width: 100%; margin-bottom: 1rem; }`]
 })
@@ -67,6 +70,12 @@ export class EligibilityComponent implements OnInit {
   readonly message = signal('');
   readonly coverageColumns = ['patientId', 'payerName', 'memberId', 'planName', 'status'];
   readonly checkColumns = ['patientId', 'inforce', 'disposition'];
+  readonly coveragePage = signal(0);
+  readonly coveragePages = signal(0);
+  readonly coverageTotal = signal(0);
+  readonly checkPage = signal(0);
+  readonly checkPages = signal(0);
+  readonly checkTotal = signal(0);
   readonly coverageForm;
   readonly checkForm;
 
@@ -85,8 +94,32 @@ export class EligibilityComponent implements OnInit {
   }
 
   load(): void {
-    this.api.search<CoverageRow>('/api/coverages', { page: 0, size: 20 }).subscribe((page) => this.coverages.set(page.data ?? []));
-    this.api.search<EligibilityRow>('/api/eligibility-checks', { page: 0, size: 20 }).subscribe((page) => this.checks.set(page.data ?? []));
+    this.api.search<CoverageRow>('/api/coverages', { page: this.coveragePage(), size: 20 }).subscribe({
+      next: (page) => {
+        this.coverages.set(page.data ?? []);
+        this.coverageTotal.set(page.meta?.totalElements ?? 0);
+        this.coveragePages.set(page.meta?.totalPages ?? 0);
+      },
+      error: () => this.message.set('Coverage could not be loaded.')
+    });
+    this.api.search<EligibilityRow>('/api/eligibility-checks', { page: this.checkPage(), size: 20 }).subscribe({
+      next: (page) => {
+        this.checks.set(page.data ?? []);
+        this.checkTotal.set(page.meta?.totalElements ?? 0);
+        this.checkPages.set(page.meta?.totalPages ?? 0);
+      },
+      error: () => this.message.set('Eligibility checks could not be loaded.')
+    });
+  }
+
+  goCoverage(page: number): void {
+    this.coveragePage.set(page);
+    this.load();
+  }
+
+  goChecks(page: number): void {
+    this.checkPage.set(page);
+    this.load();
   }
 
   saveCoverage(): void {

@@ -1,0 +1,24 @@
+<header class="topbar">
+  <strong>Harborline Care Link</strong>
+  <span class="spacer"></span>
+  <span class="user">{{ auth.username() || 'Student clinic' }}</span>
+  <button class="signout" type="button" (click)="auth.logout()">Sign out</button>
+</header>
+
+<div class="shell">
+  <aside class="sidenav">
+    <div class="brand">
+      <strong>Harborline<br>Care Link</strong>
+      <small>Classroom edition</small>
+    </div>
+    <nav>
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+      }
+    </nav>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

@@ -6,6 +6,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../core/api.service';
+import { PagerComponent } from '../../shared/pager.component';
 
 interface PriorAuthRow {
   claimId: string;
@@ -17,7 +18,7 @@ interface PriorAuthRow {
 
 @Component({
   selector: 'app-prior-auth',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatTableModule],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatTableModule, PagerComponent],
   template: `
     <h1>Prior authorization</h1>
     <p>Submits a FHIR Claim with use preauthorization and stores the local payer ClaimResponse.</p>
@@ -43,12 +44,16 @@ interface PriorAuthRow {
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
     </table>
+    <app-pager [page]="page()" [totalPages]="totalPages()" [total]="total()" (pageChange)="goTo($event)" />
   `,
   styles: [`.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; } table { width: 100%; margin-top: 1rem; }`]
 })
 export class PriorAuthComponent implements OnInit {
   readonly rows = signal<PriorAuthRow[]>([]);
   readonly message = signal('');
+  readonly page = signal(0);
+  readonly total = signal(0);
+  readonly totalPages = signal(0);
   readonly columns = ['claimId', 'patientId', 'outcome', 'disposition'];
   readonly form;
   private readonly labels: Record<string, string> = {
@@ -70,7 +75,19 @@ export class PriorAuthComponent implements OnInit {
   }
 
   load(): void {
-    this.api.search<PriorAuthRow>('/api/prior-authorizations', { page: 0, size: 20 }).subscribe((page) => this.rows.set(page.data ?? []));
+    this.api.search<PriorAuthRow>('/api/prior-authorizations', { page: this.page(), size: 20 }).subscribe({
+      next: (page) => {
+        this.rows.set(page.data ?? []);
+        this.total.set(page.meta?.totalElements ?? 0);
+        this.totalPages.set(page.meta?.totalPages ?? 0);
+      },
+      error: () => this.message.set('Prior authorization requests could not be loaded.')
+    });
+  }
+
+  goTo(page: number): void {
+    this.page.set(page);
+    this.load();
   }
 
   submit(): void {

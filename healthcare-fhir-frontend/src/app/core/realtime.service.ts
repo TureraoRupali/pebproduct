@@ -1,12 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { AuthService } from './auth.service';
+import { FhirChangeEvent } from '../domain/dashboard.models';
 
-export interface FhirChangeEvent {
-  action: string;
-  resourceType: string;
-  id: string | null;
-  occurredAt: string;
-}
+export type { FhirChangeEvent };
 
 @Injectable({ providedIn: 'root' })
 export class RealtimeService {
@@ -39,6 +35,14 @@ export class RealtimeService {
         headers: { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' },
         signal
       });
+      if (response.status === 401) {
+        this.connected.set(false);
+        const refreshed = await this.auth.refresh();
+        if (refreshed && !signal.aborted) {
+          this.start();
+        }
+        return;
+      }
       if (!response.ok || !response.body) {
         this.connected.set(false);
         this.scheduleReconnect(signal);

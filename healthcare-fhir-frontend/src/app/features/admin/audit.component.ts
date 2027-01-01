@@ -3,10 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../core/api.service';
 import { AuditEventDto } from '../../core/models';
+import { PagerComponent } from '../../shared/pager.component';
 
 @Component({
   selector: 'app-audit',
-  imports: [FormsModule, MatTableModule],
+  imports: [FormsModule, MatTableModule, PagerComponent],
   template: `
     <h1>Audit</h1>
     <p class="note">Template-driven filter: a single independent action, not a FHIR resource form.</p>
@@ -24,6 +25,7 @@ import { AuditEventDto } from '../../core/models';
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
     </table>
+    <app-pager [page]="page()" [totalPages]="totalPages()" [total]="total()" (pageChange)="goTo($event)" />
     @if (error()) { <p>{{ error() }}</p> }
   `,
   styles: [`.row { display: flex; gap: 1rem; align-items: end; margin-bottom: 1rem; } .note { color: #444; } table { width: 100%; }`]
@@ -34,6 +36,9 @@ export class AuditComponent implements OnInit {
   readonly rows = signal<AuditEventDto[]>([]);
   readonly error = signal('');
   readonly columns = ['occurredAt', 'action', 'resourceType', 'resourceId', 'outcome'];
+  readonly page = signal(0);
+  readonly total = signal(0);
+  readonly totalPages = signal(0);
 
   constructor(private readonly api: ApiService) {}
 
@@ -43,9 +48,19 @@ export class AuditComponent implements OnInit {
 
   load(): void {
     const from = this.from ? new Date(this.from).toISOString() : undefined;
-    this.api.searchAudit({ resourceType: this.resourceType, from, page: 0, size: 20 }).subscribe({
-      next: (page) => { this.rows.set(page.data ?? []); this.error.set(''); },
+    this.api.searchAudit({ resourceType: this.resourceType, from, page: this.page(), size: 20 }).subscribe({
+      next: (page) => {
+        this.rows.set(page.data ?? []);
+        this.total.set(page.meta?.totalElements ?? 0);
+        this.totalPages.set(page.meta?.totalPages ?? 0);
+        this.error.set('');
+      },
       error: (err) => this.error.set(err.status === 403 ? 'Audit is limited to AUDITOR and ADMIN.' : 'Audit search failed.')
     });
+  }
+
+  goTo(page: number): void {
+    this.page.set(page);
+    this.load();
   }
 }

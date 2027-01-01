@@ -5,24 +5,27 @@ import { ApiResponse, PatientDto } from '../../core/models';
 
 describe('patientSearchPipeline', () => {
   it('debounces, ignores duplicates, and switches to the latest query', fakeAsync(() => {
-    const query$ = new Subject<string>();
+    const query$ = new Subject<{ family: string; page: number }>();
     const searched: string[] = [];
     const results: string[] = [];
 
-    patientSearchPipeline(query$, (family) => {
-      searched.push(family);
-      return of({ data: [{ mrn: family } as PatientDto] } as ApiResponse<PatientDto[]>);
+    patientSearchPipeline(query$, (query) => {
+      searched.push(query.family + ':' + query.page);
+      return of({ data: [{ mrn: query.family } as PatientDto] } as ApiResponse<PatientDto[]>);
     }).subscribe((page) => results.push(page.data[0].mrn));
 
-    query$.next('Oko');
+    query$.next({ family: 'Oko', page: 0 });
     tick(299);
-    query$.next('Oko');
+    query$.next({ family: 'Oko', page: 0 });
     tick(300);
-    expect(searched).toEqual(['Oko']);
+    expect(searched).toEqual(['Oko:0']);
 
-    query$.next('Shah');
+    query$.next({ family: 'Shah', page: 0 });
     tick(300);
-    expect(searched).toEqual(['Oko', 'Shah']);
-    expect(results).toEqual(['Oko', 'Shah']);
+    expect(searched).toEqual(['Oko:0', 'Shah:0']);
+    query$.next({ family: 'Shah', page: 1 });
+    tick(300);
+    expect(searched).toEqual(['Oko:0', 'Shah:0', 'Shah:1']);
+    expect(results).toEqual(['Oko', 'Shah', 'Shah']);
   }));
 });
